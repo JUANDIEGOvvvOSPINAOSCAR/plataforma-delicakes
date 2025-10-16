@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛒 Carrito | Delicakes</title>
+  <link rel="stylesheet" href="../css/tienda.css">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: #fff5fa;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: #ff8fab;
+      padding: 15px;
+      color: white;
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+
+    #carrito {
+      background: white;
+      width: 90%;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .producto {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      padding: 10px;
+      border-bottom: 1px solid #ffd1dc;
+    }
+
+    .emoji-producto {
+      font-size: 2.5rem;
+    }
+
+    .info {
+      flex: 1;
+      margin-left: 10px;
+      text-align: left;
+    }
+
+    .precio {
+      font-weight: bold;
+      color: #ff4b77;
+    }
+
+    #total-carrito {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    button {
+      background: #ff4b77;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff7096;
+    }
+
+    #mensaje-vacio {
+      margin-top: 30px;
+      color: #999;
+      font-size: 1rem;
+    }
+
+    /* Loader animado */
+    .loader {
+      border: 6px solid #ffe0eb;
+      border-top: 6px solid #ff69b4;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #mensaje-exito {
+      background: #ffeff6;
+      color: #ff4b77;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .botones-carrito {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* MÉTODOS DE PAGO */
+    .metodos-pago {
+      margin-top: 25px;
+    }
+
+    .metodos-pago h3 {
+      color: #ff4b77;
+      margin-bottom: 10px;
+    }
+
+    .opciones-pago {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .metodo {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .metodo:hover {
+      transform: scale(1.05);
+    }
+
+    .metodo img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+
+    .metodo.seleccionado {
+      border-color: #ff69b4;
+      box-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
+    }
+  </style>
+</head>
+
+<body>
+  <header>🍰 Delicakes - Tu Carrito</header>
+
+  <div id="carrito">
+    <h2>🛍️ Carrito de compras</h2>
+    <div id="lista-carrito"></div>
+    <p id="total-carrito">Total: $0</p>
+
+    <!-- Métodos de pago -->
+    <div class="metodos-pago">
+      <h3>Selecciona un método de pago:</h3>
+      <div class="opciones-pago">
+        <div class="metodo" id="nequi" onclick="seleccionarMetodo('Nequi')">
+          <img src="../img/nequi.png" alt="Nequi">
+        </div>
+        <div class="metodo" id="daviplata" onclick="seleccionarMetodo('Daviplata')">
+          <img src="../img/daviplata.png" alt="Daviplata">
+        </div>
+        <div class="metodo" id="tranfiya" onclick="seleccionarMetodo('Transfiya')">
+          <img src="../img/tranfiya.png" alt="Transfiya">
+        </div>
+      </div>
+    </div>
+
+    <div class="botones-carrito">
+      <button id="vaciar-carrito">Vaciar carrito</button>
+      <button id="volver-tienda">🛍️ Añadir más productos</button>
+      <button id="comprar-definitivo">💳 Comprar definitivamente</button>
+    </div>
+
+    <p id="mensaje-vacio" style="display:none;">Tu carrito está vacío 🥺</p>
+    <div id="loader-container" style="display:none;">
+      <div class="loader"></div>
+      <p>Procesando tu compra...</p>
+    </div>
+
+    <div id="mensaje-exito">🎉 ¡Compra exitosa! Gracias por confiar en Delicakes 💖</div>
+  </div>
+
+  <script>
+    const listaCarrito = document.getElementById("lista-carrito");
+    const totalCarrito = document.getElementById("total-carrito");
+    const mensajeVacio = document.getElementById("mensaje-vacio");
+    const loader = document.getElementById("loader-container");
+    const mensajeExito = document.getElementById("mensaje-exito");
+
+    let metodoSeleccionado = null;
+
+    function mostrarCarrito() {
+      const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+      listaCarrito.innerHTML = "";
+      if (carrito.length === 0) {
+        mensajeVacio.style.display = "block";
+        totalCarrito.textContent = "Total: $0";
+        return;
+      } else {
+        mensajeVacio.style.display = "none";
+      }
+
+      let total = 0;
+
+      carrito.forEach((item, i) => {
+        // --- Asignar emoji según el tipo de producto ---
+        let emoji = "🍰";
+        const nombre = item.nombre.toLowerCase();
+        if (nombre.includes("galleta")) emoji = "🍪";
+        else if (nombre.includes("torta")) emoji = "🎂";
+        else if (nombre.includes("brownie")) emoji = "🍫";
+        else if (nombre.includes("cupcake") || nombre.includes("muffin")) emoji = "🧁";
+        else if (nombre.includes("pan")) emoji = "🥐";
+        else if (nombre.includes("helado")) emoji = "🍨";
+
+        const div = document.createElement("div");
+        div.classList.add("producto");
+        div.innerHTML = `
+          <div class="emoji-producto">${emoji}</div>
+          <div class="info">
+            <h3>${item.nombre}</h3>
+            <p>Cantidad: ${item.cantidad}</p>
+            <p class="precio">$${(item.precio * item.cantidad).toLocaleString()}</p>
+            <p>Método de pago: ${item.metodoPago || 'No seleccionado'}</p>
+          </div>
+          <button onclick="eliminarItem(${i})">❌</button>
+        `;
+        listaCarrito.appendChild(div);
+
+        total += item.precio * item.cantidad;
+      });
+
+      totalCarrito.textContent = `Total: $${total.toLocaleString()}`;
+    }
+
+    function eliminarItem(index) {
+      const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      carrito.splice(index, 1);
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+      mostrarCarrito();
+    }
+
+    document.getElementById("vaciar-carrito").addEventListener("click", () => {
+      localStorage.removeItem("carrito");
+      mostrarCarrito();
+    });
+
+    document.getElementById("volver-tienda").addEventListener("click", () => {
+      window.location.href = "../tienda/tienda.html";
+    });
+
+    function seleccionarMetodo(metodo) {
+      metodoSeleccionado = metodo;
+
+      document.querySelectorAll(".metodo").forEach(m => m.classList.remove("seleccionado"));
+      document.getElementById(metodo.toLowerCase()).classList.add("seleccionado");
+
+      const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      carrito.forEach(item => item.metodoPago = metodo);
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+
+      mostrarCarrito();
+    }
+
+    document.getElementById("comprar-definitivo").addEventListener("click", () => {
+      const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      if (carrito.length === 0) {
+        alert("Tu carrito está vacío 🥺");
+        return;
+      }
+      if (!metodoSeleccionado) {
+        alert("Por favor selecciona un método de pago 💳");
+        return;
+      }
+
+      loader.style.display = "block";
+
+      setTimeout(() => {
+        loader.style.display = "none";
+        mensajeExito.style.display = "block";
+        localStorage.removeItem("carrito");
+        listaCarrito.innerHTML = "";
+        totalCarrito.textContent = "Total: $0";
+
+        setTimeout(() => {
+          mensajeExito.style.display = "none";
+          window.location.href = "../index.html";
+        }, 3000);
+      }, 2000);
+    });
+
+    mostrarCarrito();
+  </script>
+</body>
+</html>

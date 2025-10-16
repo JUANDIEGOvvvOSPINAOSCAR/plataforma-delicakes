@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda | Delicakes</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #fff3fa, #ffe6f1);
+      color: #333;
+    }
+
+    /* --- HEADER --- */
+    header {
+      background-color: #fff;
+      box-shadow: 0 2px 10px rgba(255, 105, 180, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+    }
+
+    .logo {
+      font-size: 1.6em;
+      font-weight: 700;
+      color: #ff69b4;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 15px;
+    }
+
+    .nav-links li a {
+      background: linear-gradient(135deg, #ff69b4, #ff85c1);
+      color: white;
+      padding: 8px 18px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links li a:hover {
+      background: #ff1493;
+      transform: scale(1.08);
+    }
+
+    /* --- CATÁLOGO --- */
+    .catalogo {
+      padding: 60px 10%;
+      text-align: center;
+    }
+
+    h1 {
+      color: #ff1493;
+      font-size: 2.3em;
+      margin-bottom: 15px;
+    }
+
+    .filtro {
+      margin: 20px 0 40px;
+    }
+
+    select {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 2px solid #ffb6c1;
+      background: white;
+      font-size: 1em;
+      color: #444;
+      transition: 0.3s;
+    }
+
+    select:hover {
+      border-color: #ff69b4;
+      box-shadow: 0 0 6px rgba(255, 105, 180, 0.4);
+    }
+
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 35px;
+    }
+
+    .producto {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 5px 15px rgba(255, 182, 193, 0.3);
+      padding: 18px;
+      transition: 0.3s ease;
+    }
+
+    .producto:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 25px rgba(255, 182, 193, 0.5);
+    }
+
+    .producto img {
+      width: 100%;
+      border-radius: 12px;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .producto h3 {
+      color: #ff69b4;
+      margin-top: 10px;
+    }
+
+    .producto p {
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .acciones {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 80px;
+      padding: 7px;
+      border: 2px solid #ffd1dc;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #ff69b4;
+      outline: none;
+      box-shadow: 0 0 6px rgba(255, 105, 180, 0.3);
+    }
+
+    .total {
+      font-weight: 600;
+      color: #ff1493;
+    }
+
+    .btn-comprar {
+      background: linear-gradient(135deg, #ff69b4, #ff85c1);
+      border: none;
+      color: white;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .btn-comprar:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-comprar:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(255, 105, 180, 0.4);
+    }
+
+    /* --- FORMULARIO DE COMPRA --- */
+    .formulario-compra {
+      display: none;
+      background: rgba(255, 240, 245, 0.9);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      backdrop-filter: blur(4px);
+    }
+
+    .formulario-contenido {
+      background: #fff;
+      padding: 35px;
+      border-radius: 18px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 25px rgba(255, 182, 193, 0.4);
+      animation: aparecer 0.4s ease;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .formulario-contenido h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ff69b4;
+    }
+
+    .formulario-contenido input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      border: 2px solid #ffd1dc;
+      transition: 0.3s;
+    }
+
+    .formulario-contenido input:focus {
+      border-color: #ff69b4;
+      outline: none;
+    }
+
+    .metodos-pago {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+    }
+
+    .metodos-pago img {
+      width: 60px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .metodos-pago img:hover {
+      transform: scale(1.1);
+    }
+
+    .botones-formulario {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .botones-formulario button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-cancelar {
+      background: #aaa;
+    }
+
+    .btn-cancelar:hover {
+      background: #888;
+    }
+
+    .btn-confirmar {
+      background: #ff69b4;
+    }
+
+    .btn-confirmar:hover {
+      background: #ff1493;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">🍰 Delicakes</div>
+      <ul class="nav-links">
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../index.html#nosotros">¿Quiénes somos?</a></li>
+        <li><a href="../index.html#contacto">Contáctanos</a></li>
+        <li><a href="tienda.html">🛍️ Tienda</a></li>
+        <li><a href="../carrito/carrito.html">🛒 Carrito</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="catalogo">
+    <h1>Nuestros Postres</h1>
+    <div class="filtro">
+      <label for="categoria">Categoría:</label>
+      <select id="categoria" onchange="filtrarCategoria()">
+        <option value="todos">Todos</option>
+        <option value="galletas">Galletas</option>
+        <option value="gelatinas">Gelatinas</option>
+        <option value="tortas">Tortas</option>
+        <option value="cupcakes">Cupcakes</option>
+        <option value="brownies">Brownies</option>
+      </select>
+    </div>
+
+    <div class="productos" id="productos"></div>
+  </section>
+
+  <!-- 🧾 FORMULARIO -->
+  <div class="formulario-compra" id="formularioCompra">
+    <div class="formulario-contenido">
+      <h2>Completa tu compra</h2>
+      <input type="text" placeholder="Nombre completo" required>
+      <input type="text" placeholder="Dirección de entrega" required>
+      <input type="tel" placeholder="Teléfono de contacto" required>
+      <div class="metodos-pago">
+        <img src="../img/nequi.png" alt="Nequi">
+        <img src="../img/tranfiya.png" alt="Transfiya">
+        <img src="../img/daviplata.png" alt="Daviplata">
+      </div>
+      <div class="botones-formulario">
+        <button class="btn-cancelar" onclick="cerrarFormulario()">Cancelar</button>
+        <button class="btn-confirmar" onclick="confirmarCompra()">Confirmar compra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const productos = [
+      { nombre: "Galletas de Chocolate", categoria: "galletas", precio: 4000, img: "../img/galletas-de-chocolate.jpg" },
+      { nombre: "Galletas de Avena", categoria: "galletas", precio: 3500, img: "../img/galletas-de-avena.jpg" },
+      { nombre: "Gelatina de Fresa", categoria: "gelatinas", precio: 3000, img: "../img/gelatina-de-fresa.jpg" },
+      { nombre: "Gelatina de Mango", categoria: "gelatinas", precio: 3000, img: "../img/gelatina-de-mango.jpg" },
+      { nombre: "Torta de Tres Leches", categoria: "tortas", precio: 8000, img: "../img/torta-tres-leches.jpg" },
+      { nombre: "Torta de Chocolate", categoria: "tortas", precio: 8500, img: "../img/chocolate.jpeg" },
+      { nombre: "Cupcake de Vainilla", categoria: "cupcakes", precio: 4500, img: "../img/cupcakes.jpg" },
+      { nombre: "Cupcake de Mora", categoria: "cupcakes", precio: 4500, img: "../img/cupcakes-de-mora.jpg" },
+      { nombre: "Brownie Clásico", categoria: "brownies", precio: 5000, img: "../img/brownie-clasico.jpg" },
+      { nombre: "Brownie con Nueces", categoria: "brownies", precio: 5500, img: "../img/brownies-con-nueces.jpg" },
+    ];
+
+    const contenedor = document.getElementById("productos");
+    let productoSeleccionado = null;
+    let cantidadSeleccionada = 0;
+
+    function mostrarProductos(filtro = "todos") {
+      contenedor.innerHTML = "";
+      const filtrados = filtro === "todos" ? productos : productos.filter(p => p.categoria === filtro);
+
+      filtrados.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.classList.add("producto");
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p>Categoría: ${p.categoria}</p>
+          <p>Precio unitario: $${p.precio.toLocaleString()}</p>
+          <div class="acciones">
+            <input type="number" min="1" placeholder="0" onchange="calcularTotal(this, ${p.precio}, ${idx})">
+            <p class="total" id="total-${idx}">Total: $0</p>
+            <button class="btn-comprar" disabled onclick="abrirFormulario(${idx})">Comprar</button>
+          </div>
+        `;
+        contenedor.appendChild(div);
+      });
+    }
+
+    function calcularTotal(input, precio, idx) {
+      const cantidad = parseInt(input.value);
+      const totalElem = document.getElementById(`total-${idx}`);
+      const boton = input.parentElement.querySelector(".btn-comprar");
+
+      if (!cantidad || cantidad < 1) {
+        totalElem.textContent = "Total: $0";
+        boton.disabled = true;
+        return;
+      }
+
+      const total = cantidad * precio;
+      totalElem.textContent = `Total: $${total.toLocaleString()}`;
+      boton.disabled = false;
+    }
+
+    function abrirFormulario(idx) {
+      productoSeleccionado = productos[idx];
+      const inputCantidad = document.querySelectorAll("input[type='number']")[idx];
+      cantidadSeleccionada = parseInt(inputCantidad.value);
+      document.getElementById("formularioCompra").style.display = "flex";
+    }
+
+    function cerrarFormulario() {
+      document.getElementById("formularioCompra").style.display = "none";
+    }
+
+    function confirmarCompra() {
+      const confirmar = confirm("¿Estás seguro de realizar la compra?");
+      if (confirmar) {
+        const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+        carrito.push({
+          nombre: productoSeleccionado.nombre,
+          cantidad: cantidadSeleccionada,
+          precio: productoSeleccionado.precio,
+          total: productoSeleccionado.precio * cantidadSeleccionada
+        });
+        localStorage.setItem("carrito", JSON.stringify(carrito));
+        window.location.href = "../carrito/carrito.html";
+      }
+    }
+
+    function filtrarCategoria() {
+      const categoria = document.getElementById("categoria").value;
+      mostrarProductos(categoria);
+    }
+
+    mostrarProductos();
+  </script>
+</body>
+</html>

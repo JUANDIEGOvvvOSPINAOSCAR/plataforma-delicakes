@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delicakes</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* --- 🔧 ESTILOS DEL FONDO CAMBIANTE --- */
+    .fondo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      opacity: 1;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .fade {
+      opacity: 0;
+      animation: fadeIn 1.5s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Evitar que el fondo tape el contenido */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 1;
+    }
+
+    /* --- 🔹 ESTILOS DE LOS BOTONES DE LA BARRA --- */
+    .nav-links li a {
+      background: #ff69b4;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .nav-links li a:hover {
+      background: #ff1493;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra de navegación -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">🍰 Delicakes</div>
+      <ul class="nav-links">
+        <li><a href="#home">Inicio</a></li>
+        <li><a href="#nosotros">¿Quiénes somos?</a></li>
+        <li><a href="#contacto">Contáctanos</a></li>
+        <!-- ✅ Botón Tienda corregido -->
+        <li><a href="tienda/tienda.html">🛍️ Tienda</a></li>
+        <li><a href="#carrito">🛒 Carrito</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero principal -->
+  <section id="home" class="hero">
+    <div class="fondo"></div>
+    
+    <div class="hero-content">
+      <div class="logo-marco">
+        <img src="img/logo.png" alt="Logo Delicakes" class="hero-logo">
+      </div>
+
+      <h1>Bienvenido a <span>Delicakes</span></h1>
+      <p>Los postres más deliciosos y únicos para todas las edades 🍩🧁🍪</p>
+      <div class="hero-buttons">
+        <a href="#nosotros" class="btn btn-primary">Conócenos</a>
+        <a href="#contacto" class="btn btn-secondary">Contáctanos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección Nosotros -->
+  <section id="nosotros" class="nosotros">
+    <h2>¿Quiénes somos?</h2>
+    <p>
+      En <strong>Delicakes</strong> creemos que cada postre es una forma de transmitir felicidad.
+      Somos una empresa colombiana dedicada a la elaboración de postres artesanales, hechos con ingredientes frescos, naturales y de la más alta calidad.
+      <br><br>
+      Nuestro compromiso es endulzar tus momentos especiales: cumpleaños, aniversarios, reuniones o simplemente un antojo del día.
+      Cada creación está pensada para brindarte una experiencia única, llena de sabor, amor y dedicación.
+      <br><br>
+      Más que una pastelería, somos una familia que busca generar recuerdos inolvidables con cada bocado.
+      Porque en Delicakes, la vida es más dulce cuando se comparte.
+    </p>
+  </section>
+
+  <!-- Contacto -->
+  <section id="contacto" class="contacto">
+    <h2>Contáctanos</h2>
+    <div class="contacto-info">
+      📧 Correo: <a href="mailto:delicakesGS@gmail.com">delicakesGS@gmail.com</a><br>
+      📱 Teléfono: <a href="tel:+573015709740">+57 301 570 9740</a><br>
+      📍 Dirección: Calle 123 #45-67, Bogotá, Colombia<br>
+      🌐 Instagram: <a href="https://instagram.com/delicakes" target="_blank">@delicakes</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Delicakes - Todos los derechos reservados 🍰</p>
+  </footer>
+
+  <!-- Script: fondo cambiante sin parpadeo -->
+  <script>
+    const hero = document.querySelector(".hero");
+    const fondoInicial = document.querySelector(".fondo");
+    const backgrounds = [
+      "url('img/chocolate.jpeg')",
+      "url('img/cupcakes.jpg')",
+      "url('img/pan.jpg')",
+      "url('img/milhojas.jpg')",
+      "url('img/panes.jpg')"
+    ];
+
+    let index = 0;
+    fondoInicial.style.backgroundImage = backgrounds[index];
+
+    setInterval(() => {
+      index = (index + 1) % backgrounds.length;
+
+      const nuevoFondo = document.createElement("div");
+      nuevoFondo.className = "fondo fade";
+      nuevoFondo.style.backgroundImage = backgrounds[index];
+      hero.appendChild(nuevoFondo);
+
+      const fondos = hero.querySelectorAll(".fondo");
+      if (fondos.length > 1) {
+        fondos[0].style.opacity = "0";
+        setTimeout(() => fondos[0].remove(), 1500);
+      }
+    }, 3000);
+  </script>
+
+</body>
+</html>
